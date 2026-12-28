@@ -1,0 +1,16 @@
+name: Fontes
+on:
+  workflow_dispatch:
+  push:
+    branches: [fontes]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tests/sources.mjs
+        env:
+          JAMENDO_CLIENT_ID: ${{ secrets.JAMENDO_CLIENT_ID }}
+          AUDIUS_API_KEY: ${{ secrets.AUDIUS_API_KEY }}
