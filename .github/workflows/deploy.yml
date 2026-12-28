@@ -1,0 +1,23 @@
+name: Publicar
+on:
+  workflow_dispatch: # versão web: ative o Pages e rode manualmente
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/make-config.mjs
+        env:
+          JAMENDO_CLIENT_ID: ${{ secrets.JAMENDO_CLIENT_ID }}
+          AUDIUS_API_KEY: ${{ secrets.AUDIUS_API_KEY }}
+      - run: mkdir _site && cp -r index.html config.js sw.js manifest.webmanifest css js icons _site/
+      - uses: actions/upload-pages-artifact@v3
+      - id: pages
+        uses: actions/deploy-pages@v4
