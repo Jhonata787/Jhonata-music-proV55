@@ -27,8 +27,8 @@ async function media(label, url) {
   if (!url) return console.log(`  ${label}: sem endereço`);
   try {
     const res = await real(url, { headers: { range: 'bytes=0-2047' }, signal: AbortSignal.timeout(20000) });
-    console.log(`  ${label}: ${res.status} ${res.headers.get('content-type')}`);
-    await res.body?.cancel();
+    const head = Buffer.from(await res.arrayBuffer());
+    console.log(`  ${label}: ${res.status} ${res.headers.get('content-type')} | tamanho=${res.headers.get('content-range') || res.headers.get('content-length')} | início=${head.subarray(0, 4).toString('hex')} "${head.subarray(0, 40).toString('latin1').replace(/[^ -~]/g, '.')}" | ${res.headers.get('content-disposition') || ''}`);
   } catch (e) { console.log(`  ${label}: ERRO ${e.message}`); }
 }
 
@@ -49,5 +49,10 @@ for (const p of providers) {
   const sample = popular[0] || (await p.search('rock').catch(() => []))[0];
   await media('áudio', sample?.stream);
   await media('download', sample?.download);
+  if (sample?.download) {
+    const whole = await real(sample.download, { signal: AbortSignal.timeout(60000) });
+    const body = Buffer.from(await whole.arrayBuffer());
+    console.log(`  download inteiro: ${whole.status} ${whole.headers.get('content-type')} ${body.length} bytes, início=${body.subarray(0, 4).toString('hex')}`);
+  }
 }
 console.log('\nCORS por servidor:'); for (const [h, v] of cors) console.log(`  ${h} ${v}`);
