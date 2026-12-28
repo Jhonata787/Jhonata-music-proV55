@@ -51,6 +51,11 @@ with sync_playwright() as p:
     page.evaluate('navigator.serviceWorker.ready')
     page.screenshot(path='/tmp/jm-home.png')
 
+    page.goto(BASE + '#/browse/musicas'); page.wait_for_selector('.tracks li')
+    check('lista todas as músicas com mais páginas', page.locator('[data-more]').count() == 1)
+    page.goto(BASE + '#/browse/artistas'); page.wait_for_selector('.grid .card')
+    check('lista artistas', page.locator('.grid .card').count() >= 1)
+
     page.goto(BASE + '#/search')
     page.fill('input[name=q]', 'teste'); page.press('input[name=q]', 'Enter')
     page.wait_for_selector('.tracks li')

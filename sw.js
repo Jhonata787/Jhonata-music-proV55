@@ -1,12 +1,12 @@
 // Suba VERSION a cada publicação. Os downloads ficam no IndexedDB e não são tocados aqui.
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const SHELL = `jm-shell-${VERSION}`;
 const IMG = 'jm-img';
 const IMG_MAX = 300;
 
 const FILES = [
   './', 'index.html', 'config.js', 'manifest.webmanifest', 'css/app.css',
-  'js/main.js', 'js/db.js', 'js/ui.js', 'js/icons.js', 'js/player.js', 'js/player-web.js', 'js/player-native.js', 'js/native.js', 'js/pages/equalizer.js', 'js/downloads.js', 'js/library.js',
+  'js/main.js', 'js/db.js', 'js/ui.js', 'js/icons.js', 'js/player.js', 'js/player-web.js', 'js/player-native.js', 'js/native.js', 'js/pages/equalizer.js', 'js/pages/browse.js', 'js/downloads.js', 'js/library.js',
   'js/providers/index.js', 'js/providers/util.js', 'js/providers/audius.js', 'js/providers/jamendo.js',
   'js/providers/archive.js', 'js/providers/openverse.js',
   'js/pages/home.js', 'js/pages/search.js', 'js/pages/collection.js', 'js/pages/library.js',

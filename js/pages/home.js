@@ -22,6 +22,7 @@ export default async function home(el, alive) {
     <header class="top brand"><img src="icons/icon-192.png" alt=""><div><h1>Jhônata Music</h1><small>${greeting()}, ${esc(state.profile.name)}</small></div>
       <a class="btn" href="#/settings" aria-label="Configurações">${icon('gear')}</a></header>
     <div class="chips">${GENRES.map(([n, q]) => `<a href="#/search/${encodeURIComponent(q)}">${n}</a>`).join('')}</div>
+    <div class="actions"><a class="pill" href="#/browse/musicas">Todas as músicas</a><a class="pill ghost" href="#/browse/artistas">Todos os artistas</a></div>
     ${recent.length ? section('Tocadas recentemente', trackList(recent)) : ''}
     ${fav.length ? section('Suas playlists favoritas', shelf(fav.map(p => ({ id: `local:${p.id}`, type: 'playlist', title: p.name, subtitle: `${p.tracks.length} faixas`, cover: p.cover || coverOf(p.tracks[0] || {}) })))) : ''}
     <div id="s-rec"></div><div id="s-pop">${skeleton()}</div><div id="s-new">${skeleton()}</div>
@@ -54,11 +55,7 @@ export default async function home(el, alive) {
     fill('#s-alb', (al.length ? section('Álbuns em destaque', shelf(al.slice(0, 14))) : '') +
       (pl.length ? section('Playlists recomendadas', shelf(pl.slice(0, 14))) : ''));
   });
-  Promise.all([api.artists(''), api.popular()]).then(([a, p]) => {
-    const fromTracks = p.items.filter(t => t.source === 'audius' && t.artistRef).map(t => ({
-      id: `audius:ar:${t.artistRef}`, source: 'audius', type: 'artist', ref: t.artistRef, title: t.artist, subtitle: 'Audius', cover: t.cover
-    }));
-    const list = [...new Map([...a.items, ...fromTracks].map(x => [x.id, x])).values()].slice(0, 14);
-    if (list.length) fill('#s-art', section('Artistas populares', shelf(list)));
+  api.artists('').then(r => {
+    if (r.items.length) fill('#s-art', section('Artistas populares', shelf(r.items.slice(0, 20))));
   });
 }

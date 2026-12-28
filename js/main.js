@@ -3,6 +3,7 @@ import * as dl from './downloads.js';
 import * as P from './player.js';
 import { native } from './native.js';
 import equalizer from './pages/equalizer.js';
+import browse from './pages/browse.js';
 import { icon } from './icons.js';
 import { esc, time, img, coverOf, getList, resetLists, toast, sheet, closeSheet, ask, bytes } from './ui.js';
 import home from './pages/home.js';
@@ -15,7 +16,7 @@ import settings from './pages/settings.js';
 
 const $ = s => document.querySelector(s);
 const view = $('#view'), mini = $('#mini'), full = $('#full');
-const PAGES = { home, search, c: collection, library, downloads, profile, settings, equalizer };
+const PAGES = { home, search, c: collection, library, downloads, profile, settings, equalizer, browse };
 const NAV = [['home', 'Início', 'home'], ['search', 'Buscar', 'search'], ['library', 'Biblioteca', 'library'],
   ['downloads', 'Downloads', 'download'], ['profile', 'Perfil', 'user']];
 let visit = 0;

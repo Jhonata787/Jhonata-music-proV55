@@ -2,7 +2,7 @@
 import { json, qs } from './util.js';
 
 const BASE = 'https://api.jamendo.com/v3.0';
-const PAGE = 20;
+const PAGE = 50;
 const key = () => window.JM_CONFIG?.jamendoClientId || '';
 
 async function call(path, params) {
@@ -30,18 +30,18 @@ const item = (type, o) => ({
 export default {
   id: 'jamendo', name: 'Jamendo', enabled: () => !!key(),
   search: (q, page = 0) => tracks({ search: q, offset: page * PAGE }),
-  popular: () => tracks({ order: 'popularity_week' }),
+  popular: (page = 0) => tracks({ order: 'popularity_total', offset: page * PAGE }),
   newest: () => tracks({ order: 'releasedate_desc' }),
   async albums(q) {
-    const albums = (await call('/albums/', q ? { namesearch: q, limit: 12 } : { order: 'popularity_month', limit: 12 }))
+    const albums = (await call('/albums/', q ? { namesearch: q, limit: 30 } : { order: 'popularity_month', limit: 30 }))
       .map(a => item('album', a));
     const lists = q ? (await call('/playlists/', { namesearch: q, limit: 8 })).map(p => item('playlist', p)) : [];
     return [...albums, ...lists];
   },
-  artists: async q => (await call('/artists/', q ? { namesearch: q, limit: 12 } : { order: 'popularity_month', limit: 12 }))
+  artists: async (q, page = 0) => (await call('/artists/', { ...(q ? { namesearch: q } : { order: 'popularity_total' }), limit: PAGE, offset: page * PAGE }))
     .map(a => item('artist', a)),
   async open(c) {
-    if (c.type === 'artist') return tracks({ artist_id: c.ref, limit: 50 });
+    if (c.type === 'artist') return tracks({ artist_id: c.ref, limit: 200 });
     const [group] = await call(c.type === 'album' ? '/albums/tracks/' : '/playlists/tracks/', { id: c.ref, audioformat: 'mp32' });
     return (group?.tracks || []).map(t => track(t, { artist: group.artist_name, album: c.type === 'album' ? group.name : '', cover: c.cover }));
   }

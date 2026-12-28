@@ -38,7 +38,11 @@ for (const p of providers) {
   await attempt('lançamentos', () => p.newest());
   for (const q of ['funk', 'sertanejo', 'gospel']) await attempt(`busca ${q}`, () => p.search(q));
   const albums = await attempt('álbuns', () => p.albums(''));
-  await attempt('artistas', () => p.artists(''));
+  await attempt('populares pág. 2', () => p.popular(1));
+  await attempt('populares pág. 4', () => p.popular(3));
+  const all = await attempt('artistas', () => p.artists('', 0));
+  await attempt('artistas pág. 2', () => p.artists('', 1));
+  if (all[0]) await attempt('abrir artista', () => p.open(all[0]));
   await attempt('artistas "ana"', () => p.artists('ana'));
   if (albums[0]) await attempt('abrir álbum', () => p.open(albums[0]));
   const sample = popular[0] || (await p.search('rock').catch(() => []))[0];

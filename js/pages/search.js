@@ -58,7 +58,7 @@ async function search(q, box) {
   box.innerHTML = skeleton(6);
   const [t, al, ar] = await Promise.all([api.searchTracks(q, 0), api.albums(q), api.artists(q)]);
   if (id !== run || !box.isConnected) return;
-  Object.assign(memo, { tracks: t.items, albums: al.items.slice(0, 18), artists: ar.items.slice(0, 14), failed: t.failed });
+  Object.assign(memo, { tracks: t.items, albums: al.items.slice(0, 40), artists: ar.items.slice(0, 60), failed: t.failed });
   paint(box);
 }
 

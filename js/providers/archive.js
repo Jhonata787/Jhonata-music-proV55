@@ -39,6 +39,17 @@ const album = d => ({
   title: first(d.title) || d.identifier, subtitle: first(d.creator) || 'Internet Archive', cover: cover(d.identifier)
 });
 
+async function creators(q, page) {
+  const docs = await items(q ? `creator:(${clean(q)})` : 'collection:(netlabels)', 'downloads desc', 60, page);
+  const map = new Map();
+  for (const d of docs) {
+    const name = first(d.creator);
+    if (!name || map.has(name)) continue;
+    map.set(name, { id: `archive:ar:${name}`, source: 'archive', type: 'artist', ref: name, title: name, subtitle: 'Internet Archive', cover: cover(d.identifier) });
+  }
+  return [...map.values()];
+}
+
 async function expand(docs, perItem) {
   const done = await Promise.allSettled(docs.map(d => files(d.identifier, perItem)));
   return done.flatMap(r => r.status === 'fulfilled' ? r.value : []);
@@ -46,10 +57,13 @@ async function expand(docs, perItem) {
 
 export default {
   id: 'archive', name: 'Internet Archive', enabled: () => true,
-  search: async (q, page = 0) => expand(await items(clean(q), 'downloads desc', 6, page), 4),
-  popular: async () => expand(await items('collection:(netlabels)', 'week desc', 6), 2),
+  search: async (q, page = 0) => expand(await items(clean(q), 'downloads desc', 10, page), 10),
+  popular: async (page = 0) => expand(await items('collection:(netlabels)', 'downloads desc', 10, page), 6),
   newest: async () => expand(await items('collection:(netlabels)', 'publicdate desc', 6), 2),
-  albums: async q => (await items(q ? clean(q) : 'collection:(netlabels)', 'downloads desc')).map(album),
-  artists: async () => [],
-  open: c => files(c.ref)
+  albums: async q => (await items(q ? clean(q) : 'collection:(netlabels)', 'downloads desc', 30)).map(album),
+  artists: (q, page = 0) => creators(q, page),
+  async open(c) {
+    if (c.type !== 'artist') return files(c.ref);
+    return expand(await items(`creator:"${c.ref.replace(/["\\]/g, ' ')}"`, 'downloads desc', 25), 30);
+  }
 };

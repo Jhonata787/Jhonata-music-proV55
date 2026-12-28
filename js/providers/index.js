@@ -24,10 +24,10 @@ async function gather(method, args = []) {
 }
 
 export const searchTracks = (q, page) => gather('search', [q, page]);
-export const popular = () => gather('popular');
+export const popular = page => gather('popular', [page]);
 export const newest = () => gather('newest');
 export const albums = q => gather('albums', [q]);
-export const artists = q => gather('artists', [q]);
+export const artists = (q, page) => gather('artists', [q, page]);
 export const openCollection = c => providers.find(p => p.id === c.source).open(c);
 
 export async function resolveStream(track, quality) {

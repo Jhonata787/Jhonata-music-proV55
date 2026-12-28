@@ -97,3 +97,4 @@ input[type=range]{width:100%;accent-color:var(--accent);margin-top:12px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .band{display:block;padding:10px 0}.band span{display:flex;justify-content:space-between;font-size:13.5px}.band input{margin-top:6px}
 .chips button.on{background:var(--text);color:var(--bg)}
+.shelf.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));overflow:visible}.grid .card{width:auto}.grid .card .cover{width:100%;height:auto;aspect-ratio:1}
