@@ -41,7 +41,7 @@ def check(name, ok):
 with sync_playwright() as p:
     browser = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
     ctx = browser.new_context(viewport={'width': 390, 'height': 844})
-    for pattern in ('https://api.audius.co/**', 'https://api.openverse.org/**', 'https://archive.org/**'):
+    for pattern in ('https://api.jamendo.com/**', 'https://api.audius.co/**', 'https://api.openverse.org/**', 'https://archive.org/**'):
         ctx.route(pattern, fake)
     page = ctx.new_page()
     errors = []

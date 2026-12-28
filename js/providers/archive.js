@@ -27,8 +27,9 @@ async function files(id, limit = 100) {
       title: f.title || f.name.replace(/\.mp3$/i, ''), artist: f.artist || f.creator || first(m.creator) || 'Desconhecido',
       album: first(m.title) || id, duration: seconds(f.length), cover: cover(id),
       stream: `https://archive.org/download/${path}`,
-      // /cors/ libera leitura pelo navegador; /download/ fica de reserva
-      download: `https://archive.org/cors/${path}`, downloadAlt: `https://archive.org/download/${path}`,
+      // o APK não sofre CORS e usa /download/ (o /cors/ costuma cortar arquivos inteiros)
+      download: `https://archive.org/${globalThis.JMNative ? 'download' : 'cors'}/${path}`,
+      downloadAlt: `https://archive.org/${globalThis.JMNative ? 'cors' : 'download'}/${path}`,
       license: first(m.licenseurl), page: `https://archive.org/details/${encodeURIComponent(id)}`
     };
   });

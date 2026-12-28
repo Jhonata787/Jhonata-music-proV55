@@ -44,7 +44,7 @@ def check(name, ok):
 with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page(viewport={'width': 390, 'height': 844})
-    for pattern in ('https://api.audius.co/**', 'https://api.openverse.org/**', 'https://archive.org/**'):
+    for pattern in ('https://api.jamendo.com/**', 'https://api.audius.co/**', 'https://api.openverse.org/**', 'https://archive.org/**'):
         page.route(pattern, fake)
     page.add_init_script(FAKE_BRIDGE)
     errors = []
