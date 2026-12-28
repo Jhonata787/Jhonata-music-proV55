@@ -1,5 +1,6 @@
 // Consulta as fontes REAIS com os mesmos módulos do app. Uso: node tests/sources.mjs
-globalThis.window = { JM_CONFIG: { jamendoClientId: process.env.JAMENDO_CLIENT_ID || '', audiusApiKey: process.env.AUDIUS_API_KEY || '' } };
+globalThis.window = {};
+await import('../config.js'); // as mesmas chaves que vão no app
 const { providers } = await import('../js/providers/index.js');
 const ORIGIN = 'https://appassets.androidplatform.net';
 
