@@ -20,7 +20,8 @@ CORS = {'access-control-allow-origin': '*'}
 def fake(route):
     url = route.request.url
     if '/stream' in url or '/download' in url:
-        return route.fulfill(status=200, headers=CORS, content_type='audio/wav', body=WAV)
+        kind = 'text/html; charset=UTF-8' if '/download' in url else 'audio/wav'
+        return route.fulfill(status=200, headers=CORS, content_type=kind, body=WAV)
     if 'audius' in url:
         data = TRACKS if '/tracks' in url else []
         return route.fulfill(status=200, headers=CORS, content_type='application/json', body=json.dumps({'data': data}))

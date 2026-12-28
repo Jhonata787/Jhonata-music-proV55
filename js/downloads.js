@@ -124,16 +124,25 @@ async function readAll(res, job, id) {
   return new Blob(chunks, { type });
 }
 
+// mesma regra do AudioHeader.kt: o Jamendo rotula MP3 como text/html
+export function isAudio(type, head) {
+  const at = (offset, magic) => [...magic].every((c, i) => head[offset + i] === c.charCodeAt(0));
+  if (['ID3', 'OggS', 'fLaC', 'RIFF'].some(m => at(0, m)) || at(4, 'ftyp')) return true;
+  if (head[0] === 0xff && (head[1] & 0xe0) === 0xe0) return true;
+  return /^audio\/|octet-stream/i.test(type) && head[0] !== 0x3c && head[0] !== 0x7b;
+}
+
 async function fetchAudio(job, id) {
   let lastError;
   for (const url of [job.track.download, job.track.downloadAlt].filter(Boolean)) {
     try {
       const res = await fetch(url, { signal: job.ctrl.signal });
       if (!res.ok) throw new Error(`o servidor respondeu ${res.status}`);
-      const type = (res.headers.get('content-type') || '').toLowerCase();
-      if (/text|json|html|xml/.test(type)) throw new Error('a fonte não devolveu um áudio');
-      const blob = await readAll(res, job, id);
+      let blob = await readAll(res, job, id);
       if (blob.size < 1024) throw new Error('arquivo vazio');
+      const head = new Uint8Array(await blob.slice(0, 16).arrayBuffer());
+      if (!isAudio(blob.type, head)) throw new Error('a fonte não devolveu um áudio');
+      if (!/^audio|octet-stream/.test(blob.type)) blob = new Blob([blob], { type: 'audio/mpeg' });
       return blob;
     } catch (e) {
       if (job.ctrl.signal.aborted) throw e;

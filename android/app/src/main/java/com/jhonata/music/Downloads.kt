@@ -109,8 +109,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : Worker(contex
         try {
             val code = connection.responseCode
             check(code == 200) { "o servidor respondeu $code" }
-            val type = connection.contentType.orEmpty().lowercase()
-            check(listOf("text", "json", "html", "xml").none { it in type }) { "a fonte não devolveu um áudio" }
+            val type = connection.contentType.orEmpty()
             val total = connection.contentLengthLong
             var loaded = 0L
             var reported = 0L
@@ -133,6 +132,9 @@ class DownloadWorker(context: Context, params: WorkerParameters) : Worker(contex
             if (isStopped) return
             if (total > 0 && loaded < total) throw IOException("arquivo incompleto")
             check(loaded >= 1024) { "arquivo vazio" }
+            val head = ByteArray(16)
+            val read = target.inputStream().use { it.read(head) }
+            check(isAudio(type, head.copyOf(read.coerceAtLeast(0)))) { "a fonte não devolveu um áudio" }
         } finally {
             connection.disconnect()
         }

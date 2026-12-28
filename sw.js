@@ -1,5 +1,5 @@
 // Suba VERSION a cada publicação. Os downloads ficam no IndexedDB e não são tocados aqui.
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const SHELL = `jm-shell-${VERSION}`;
 const IMG = 'jm-img';
 const IMG_MAX = 300;

@@ -49,10 +49,13 @@ for (const p of providers) {
   const sample = popular[0] || (await p.search('rock').catch(() => []))[0];
   await media('áudio', sample?.stream);
   await media('download', sample?.download);
-  if (sample?.download) {
-    const whole = await real(sample.download, { signal: AbortSignal.timeout(60000) });
-    const body = Buffer.from(await whole.arrayBuffer());
-    console.log(`  download inteiro: ${whole.status} ${whole.headers.get('content-type')} ${body.length} bytes, início=${body.subarray(0, 4).toString('hex')}`);
+  for (const [label, url] of [['download', sample?.download], ['reserva', sample?.downloadAlt]]) {
+    if (!url) continue;
+    try {
+      const res = await real(url, { signal: AbortSignal.timeout(90000) });
+      const body = Buffer.from(await res.arrayBuffer());
+      console.log(`  ${label} inteiro: ${res.status} ${body.length} bytes de ${res.headers.get('content-length')}, início=${body.subarray(0, 4).toString('hex')}`);
+    } catch (e) { console.log(`  ${label} inteiro: ERRO ${e.message} ${e.cause?.code || ''}`); }
   }
 }
 console.log('\nCORS por servidor:'); for (const [h, v] of cors) console.log(`  ${h} ${v}`);
