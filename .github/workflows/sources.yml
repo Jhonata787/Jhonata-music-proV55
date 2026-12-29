@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node tools/make-config.mjs && node tests/sources.mjs
+      - run: node tools/make-config.mjs && node tests/find.mjs "Young Jonn Lalala" "Young Jonn" "F16s Whateverest" "The F16s"
         env:
           JAMENDO_CLIENT_ID: ${{ secrets.JAMENDO_CLIENT_ID }}
           AUDIUS_API_KEY: ${{ secrets.AUDIUS_API_KEY }}
